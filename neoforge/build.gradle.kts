@@ -36,6 +36,10 @@ val curseforgeProjectId = providers.gradleProperty("curseforge_project_neoforge"
 // )
 extra["mavenDependencyWhitelist"] = emptyList<String>()
 
+dependencies {
+    implementation("cc.sighs.oelib:OELib-neoforge-26.1:0.2.3-dev2")
+}
+
 neoForge {
     version = neoforge_version
 

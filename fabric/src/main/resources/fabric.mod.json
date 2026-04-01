@@ -16,7 +16,10 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.example.examplemod.ExampleModFabric"
+            "com.flechazo.yumemigusa.fabric.YumemigusaFabric"
+        ],
+        "modmenu": [
+            "com.flechazo.yumemigusa.fabric.compat.ModMenuCompat"
         ]
     },
     "mixins": [
