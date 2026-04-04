@@ -89,7 +89,7 @@ public final class LeafTrajectoryConfig {
     public static final ConfigUnit<Tumble> TUMBLE_UNIT = ConfigRecordCodecBuilder.createClient(
             Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_tumble"),
             instance -> instance.group(
-                    ConfigField.bool("tumbleEnabled").defaultValue(true).comment("Enable tumble rendering.").tooltip().forGetter(Tumble::tumbleEnabled),
+                    ConfigField.bool("tumbleEnabled").defaultValue(false).comment("Enable tumble rendering.").tooltip().forGetter(Tumble::tumbleEnabled),
                     ConfigField.doubleRange("tumbleIntensity", 0.0, 3.0).defaultValue(1.1).comment("Global tumble intensity.").tooltip().forGetter(Tumble::tumbleIntensity),
                     ConfigField.doubleRange("baseTiltDegrees", 0.0, 90.0).defaultValue(46.0).comment("Base tilt angle in degrees.").tooltip().forGetter(Tumble::baseTiltDegrees),
                     ConfigField.doubleRange("maxTiltDegrees", 0.0, 89.0).defaultValue(67.0).comment("Maximum allowed tilt to avoid disappearing edge-on leaves.").tooltip().forGetter(Tumble::maxTiltDegrees),
