@@ -129,7 +129,7 @@
     "config.yumemigusa.leaf_trajectory_tumble.cameraFacingProtection":  "Camera Facing Protection",
     "config.yumemigusa.leaf_trajectory_tumble.cameraFacingProtection.tooltip":  "How aggressively to prevent edge-on disappearance.",
     "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable":  "Use Gpu Trajectory When Available",
-    "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable.tooltip":  "Enable GPU render takeover for leaf particles when available, while keeping cached CPU-like dynamics for trajectory consistency.",
+    "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable.tooltip":  "Enable GPU render takeover for leaf particles when available, while keeping cached CPU-like dynamics for trajectory consistency.Note: Do NOT enable this when using Shaders, as it may cause leaf transparency issues.",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel":  "Cpu Optimization Level",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.tooltip":  "CPU optimization preset.",
     "config.yumemigusa.leaf_trajectory_performance.physicsSampleIntervalTicks":  "Physics Sample Interval Ticks",

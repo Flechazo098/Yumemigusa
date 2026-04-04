@@ -129,7 +129,7 @@
     "config.yumemigusa.leaf_trajectory_tumble.cameraFacingProtection":  "面向相机保护",
     "config.yumemigusa.leaf_trajectory_tumble.cameraFacingProtection.tooltip":  "防止侧面对齐消失的保护强度。",
     "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable":  "可用时启用 GPU 轨迹",
-    "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable.tooltip":  "可用时用 GPU 接管落叶渲染轨迹，同时保留缓存化 CPU 动力学。",
+    "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable.tooltip":  "可用时用 GPU 接管落叶渲染轨迹，同时保留缓存化 CPU 动力学。注意：开启光影时请勿开启此选项，否则会造成树叶透明的问题。",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel":  "CPU 优化等级",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.tooltip":  "CPU 优化预设。",
     "config.yumemigusa.leaf_trajectory_performance.physicsSampleIntervalTicks":  "物理采样间隔(刻)",
