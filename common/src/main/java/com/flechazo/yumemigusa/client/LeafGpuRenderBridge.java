@@ -1,25 +1,65 @@
 package com.flechazo.yumemigusa.client;
 
-import com.flechazo.yumemigusa.Yumemigusa;
 import com.flechazo.yumemigusa.config.LeafTrajectoryConfig;
-import com.flechazo.yumemigusa.mixin.RenderPipelinesAccessor;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.logging.LogUtils;
-import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.Identifier;
-import org.slf4j.Logger;
+import net.minecraft.client.renderer.texture.TextureManager;
 
+/**
+ * 1.21.1 GPU render takeover: switch leaf particles to a custom core shader.
+ *
+ * <p>This is the 1.21.1-equivalent of the 26.1 pipeline takeover: we keep CPU
+ * trajectory, but force a custom shader + render type (GPU path) for rendering.</p>
+ */
 public final class LeafGpuRenderBridge {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    private static volatile boolean initialized;
-    private static volatile boolean pipelineReady;
-    private static volatile SingleQuadParticle.Layer gpuLayer;
+    private static final ParticleRenderType GPU_PARTICLE_SHEET_OPAQUE = new ParticleRenderType() {
+        @Override
+        public BufferBuilder begin(final Tesselator tesselator, final TextureManager textureManager) {
+            RenderSystem.depthMask(true);
+            RenderSystem.setShader(() -> {
+                if (LeafGpuShaderRegistry.ready()) {
+                    return LeafGpuShaderRegistry.shader();
+                }
+                return GameRenderer.getParticleShader();
+            });
+            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
+            RenderSystem.disableBlend();
+            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        }
+
+        @Override
+        public String toString() {
+            return "YUMEMIGUSA_LEAF_GPU_SHEET_OPAQUE";
+        }
+    };
+
+    private static final ParticleRenderType GPU_PARTICLE_SHEET_TRANSLUCENT = new ParticleRenderType() {
+        @Override
+        public BufferBuilder begin(final Tesselator tesselator, final TextureManager textureManager) {
+            RenderSystem.depthMask(true);
+            RenderSystem.setShader(() -> {
+                if (LeafGpuShaderRegistry.ready()) {
+                    return LeafGpuShaderRegistry.shader();
+                }
+                return GameRenderer.getParticleShader();
+            });
+            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        }
+
+        @Override
+        public String toString() {
+            return "YUMEMIGUSA_LEAF_GPU_SHEET_TRANSLUCENT";
+        }
+    };
 
     private LeafGpuRenderBridge() {
     }
@@ -30,55 +70,17 @@ public final class LeafGpuRenderBridge {
             return false;
         }
 
-        ensureInitialized();
-        LeafTrajectoryConfig.setGpuTrajectoryRuntimeActive(pipelineReady && gpuLayer != null);
-        return pipelineReady && gpuLayer != null;
+        boolean active = LeafGpuShaderRegistry.ready();
+        LeafTrajectoryConfig.setGpuTrajectoryRuntimeActive(active);
+        return active;
     }
 
-    public static SingleQuadParticle.Layer gpuLayer() {
-        ensureInitialized();
-        if (gpuLayer == null) {
-            throw new IllegalStateException("GPU leaf layer requested before initialization succeeded");
-        }
-        return gpuLayer;
+    public static ParticleRenderType gpuRenderType() {
+        return GPU_PARTICLE_SHEET_TRANSLUCENT;
     }
 
-    private static void ensureInitialized() {
-        if (initialized) {
-            return;
-        }
-        synchronized (LeafGpuRenderBridge.class) {
-            if (initialized) {
-                return;
-            }
-
-            try {
-                RenderPipeline pipeline = RenderPipelinesAccessor.yumemigusa$register(
-                        RenderPipeline.builder()
-                                .withLocation(Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, "pipeline/leaf_gpu_particle"))
-                                .withVertexShader(Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, "core/particle_leaf_gpu"))
-                                .withFragmentShader(Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, "core/particle_leaf_gpu"))
-                                .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-                                .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-                                .withUniform("Fog", UniformType.UNIFORM_BUFFER)
-                                .withSampler("Sampler0")
-                                .withSampler("Sampler2")
-                                .withVertexFormat(DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS)
-                                .withDepthStencilState(DepthStencilState.DEFAULT)
-                                .withColorTargetState(ColorTargetState.DEFAULT)
-                                .build()
-                );
-                gpuLayer = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, pipeline);
-                pipelineReady = true;
-                LOGGER.info("Leaf GPU pipeline registered: {}", pipeline.getLocation());
-            } catch (Throwable t) {
-                pipelineReady = false;
-                gpuLayer = null;
-                LOGGER.error("Failed to initialize leaf GPU pipeline, fallback to CPU path", t);
-            } finally {
-                LeafTrajectoryConfig.setGpuTrajectoryRuntimeActive(pipelineReady && gpuLayer != null);
-                initialized = true;
-            }
-        }
+    public static ParticleRenderType gpuRenderTypeOpaque() {
+        return GPU_PARTICLE_SHEET_OPAQUE;
     }
+
 }

@@ -2,7 +2,7 @@ package com.flechazo.yumemigusa.system;
 
 import com.flechazo.yumemigusa.config.LeafTrajectoryConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 public final class LeafAnimationClock {
     private LeafAnimationClock() {

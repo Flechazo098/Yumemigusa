@@ -1,5 +1,6 @@
 package com.flechazo.yumemigusa;
 
+import com.flechazo.yumemigusa.client.LeafGpuShaderRegistry;
 import com.flechazo.yumemigusa.config.LeafTrajectoryConfig;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -12,5 +13,6 @@ public class Yumemigusa {
         if (INITIALIZED.compareAndSet(false, true)) {
             LeafTrajectoryConfig.register();
         }
+        LeafGpuShaderRegistry.register();
     }
 }

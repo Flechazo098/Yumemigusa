@@ -103,7 +103,11 @@ public final class WeatherModifier {
             final LeafTrajectoryConfig config
     ) {
         int sampleX = cellX * cellSize + cellSize / 2;
-        int sampleY = Mth.clamp(cellY * cellSize + cellSize / 2, level.getMinY() + 1, level.getMaxY() - 1);
+        int sampleY = Mth.clamp(
+                cellY * cellSize + cellSize / 2,
+                level.getMinBuildHeight() + 1,
+                level.getMaxBuildHeight() - 1
+        );
         int sampleZ = cellZ * cellSize + cellSize / 2;
         BlockPos samplePos = new BlockPos(sampleX, sampleY, sampleZ);
 
@@ -149,7 +153,6 @@ public final class WeatherModifier {
         if (config.gpuTrajectoryRequested() && !config.gpuTrajectoryActive()) {
             tickStep = Math.max(tickStep, 8);
         }
-
         return switch (config.cpuOptimizationLevel()) {
             case OFF -> tickStep;
             case BALANCED -> Math.max(tickStep, 6);
@@ -162,7 +165,6 @@ public final class WeatherModifier {
         if (config.gpuTrajectoryRequested() && !config.gpuTrajectoryActive()) {
             cellSize = Math.max(cellSize, 6);
         }
-
         return switch (config.cpuOptimizationLevel()) {
             case OFF -> cellSize;
             case BALANCED -> Math.max(cellSize, 4);

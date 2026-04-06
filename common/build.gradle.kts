@@ -22,7 +22,9 @@ dependencies {
     // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
     compileOnly("io.github.llamalad7:mixinextras-common:0.3.5")
     annotationProcessor("io.github.llamalad7:mixinextras-common:0.3.5")
-    compileOnly("cc.sighs.oelib:OELib-common-26.1:0.2.3-dev2")
+    // Use the NeoForge-mapped OELib artifact so common can compile under Mojang mappings.
+    // Fabric uses the remapped fabric artifact, but the shared API packages are compatible.
+    compileOnly("cc.sighs.oelib:OELib-neoforge-1.21.1:0.2.3")
 }
 
 // Whitelist entries control which dependencies are kept/added in generated maven POM.

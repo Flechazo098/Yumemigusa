@@ -1,10 +1,12 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
-  "package": "com.flechazo.yumemigusa.mixin",
+  "package": "com.flechazo.yumemigusa.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
+    "FallingLeavesNeoCompatMixin",
+    "FallingLeavesNeoRenderTumbleMixin"
   ],
   "server": [],
   "injectors": {

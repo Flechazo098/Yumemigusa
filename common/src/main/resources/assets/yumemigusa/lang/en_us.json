@@ -130,6 +130,8 @@
     "config.yumemigusa.leaf_trajectory_tumble.cameraFacingProtection.tooltip":  "How aggressively to prevent edge-on disappearance.",
     "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable":  "Use Gpu Trajectory When Available",
     "config.yumemigusa.leaf_trajectory_performance.useGpuTrajectoryWhenAvailable.tooltip":  "Enable GPU render takeover for leaf particles when available, while keeping cached CPU-like dynamics for trajectory consistency.Note: Do NOT enable this when using Shaders, as it may cause leaf transparency issues.",
+    "config.yumemigusa.leaf_trajectory_performance.fallingLeavesCompatMode":  "FallingLeaves Compat Mode",
+    "config.yumemigusa.leaf_trajectory_performance.fallingLeavesCompatMode.tooltip":  "Choose between Overlay or Override; the end result is essentially the same.",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel":  "Cpu Optimization Level",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.tooltip":  "CPU optimization preset.",
     "config.yumemigusa.leaf_trajectory_performance.physicsSampleIntervalTicks":  "Physics Sample Interval Ticks",
@@ -148,5 +150,7 @@
     "config.yumemigusa.leaf_trajectory_performance.environmentCacheEnabled.tooltip":  "Enable environment multiplier cache.",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.OFF":  "Off",
     "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.BALANCED":  "Balanced",
-    "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.AGGRESSIVE":  "Aggressive"
+    "config.yumemigusa.leaf_trajectory_performance.cpuOptimizationLevel.AGGRESSIVE":  "Aggressive",
+    "config.yumemigusa.leaf_trajectory_performance.fallingLeavesCompatMode.OVERLAY":  "Overlay",
+    "config.yumemigusa.leaf_trajectory_performance.fallingLeavesCompatMode.OVERRIDE":  "Override"
 }

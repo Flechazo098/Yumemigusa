@@ -3,12 +3,14 @@ import org.gradle.api.attributes.Attribute
 
 plugins {
     id("multiloader-loader")
-    id("net.fabricmc.fabric-loom")
+    id("fabric-loom")
     id("com.modrinth.minotaur")
     id("net.darkhax.curseforgegradle")
 }
 
 val minecraft_version: String by project
+val parchment_minecraft: String by project
+val parchment_version: String by project
 val fabric_loader_version: String by project
 val fabric_version: String by project
 val mod_id: String by project
@@ -49,14 +51,20 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft_version")
-    implementation("net.fabricmc:fabric-loader:$fabric_loader_version")
-    implementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
-    implementation("cc.sighs.oelib:OELib-fabric-26.1:0.2.3-dev2")
-    implementation("com.terraformersmc:modmenu:18.0.0-alpha.8")
+    mappings(loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-$parchment_minecraft:$parchment_version@zip")
+    })
+    modImplementation("net.fabricmc:fabric-loader:$fabric_loader_version")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
+    modImplementation("cc.sighs.oelib:OELib-fabric-1.21.1:0.2.3")
+    modImplementation("com.terraformersmc:modmenu:11.0.4")
+    modImplementation("curse.maven:falling-leaves-fabric-417510:6835273")
+    modImplementation("curse.maven:cloth-config-348521:5729125")
 }
 
 loom {
-    val aw = project(":common").file("src/main/resources/${mod_id}.classtweaker")
+    val aw = project(":common").file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {
         accessWidenerPath.set(aw)
     }

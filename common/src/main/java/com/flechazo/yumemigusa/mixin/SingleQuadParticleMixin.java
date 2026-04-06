@@ -1,17 +1,17 @@
 package com.flechazo.yumemigusa.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
+import com.flechazo.yumemigusa.compat.YumemigusaFallingLeafParticle;
 import com.flechazo.yumemigusa.config.LeafTrajectoryConfig;
 import com.flechazo.yumemigusa.physics.LeafMotionState;
 import com.flechazo.yumemigusa.physics.WindField;
 import com.flechazo.yumemigusa.system.LeafAnimationClock;
 import com.flechazo.yumemigusa.system.WeatherModifier;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.FallingLeavesParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -37,17 +37,27 @@ public abstract class SingleQuadParticleMixin extends Particle {
     @Unique private float yumemigusa$yumemigusaSmoothedRoll;
     @Unique private double yumemigusa$yumemigusaLastAngleTime = Double.NaN;
 
-    protected SingleQuadParticleMixin(ClientLevel level, double x, double y, double z) {
+    protected SingleQuadParticleMixin(final ClientLevel level, final double x, final double y, final double z) {
         super(level, x, y, z);
     }
 
     @SuppressWarnings({"InstanceofIncompatibleType", "ConstantConditions"})
     @Inject(
-            method = "extract",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extractRotatedQuad(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lnet/minecraft/client/Camera;Lorg/joml/Quaternionf;F)V", shift = At.Shift.BEFORE)
+            method = "render",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/particle/SingleQuadParticle;renderRotatedQuad(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;Lorg/joml/Quaternionf;F)V",
+                    shift = At.Shift.BEFORE
+            )
     )
-    private void yumemigusa$tiltAndTumble(QuadParticleRenderState state, Camera camera, float partialTick, CallbackInfo ci, @Local final Quaternionf rotation) {
-        if (!((Object)this instanceof FallingLeavesParticle) || this.onGround || this.removed) {
+    private void yumemigusa$tiltAndTumble(
+            final VertexConsumer buffer,
+            final Camera camera,
+            final float partialTick,
+            final CallbackInfo ci,
+            @Local final Quaternionf quaternionf
+    ) {
+        if (!(this instanceof YumemigusaFallingLeafParticle) || this.onGround || this.removed) {
             return;
         }
 
@@ -58,13 +68,19 @@ public abstract class SingleQuadParticleMixin extends Particle {
 
         if (config.skipTumbleWhenFar()) {
             double maxDistance = config.tumbleMaxDistance();
-            if (camera.position().distanceToSqr(this.x, this.y, this.z) > maxDistance * maxDistance) {
+            Vec3 camPos = camera.getPosition();
+            double dx = this.x - camPos.x;
+            double dy = this.y - camPos.y;
+            double dz = this.z - camPos.z;
+            if (dx * dx + dy * dy + dz * dz > maxDistance * maxDistance) {
                 return;
             }
         }
 
         if (!this.yumemigusa$yumemigusaTumbleInit) {
-            this.yumemigusa$yumemigusaTumbleSeed = (Double.doubleToLongBits(this.x) * 31L) ^ (Double.doubleToLongBits(this.z) * 131L) ^ this.random.nextLong();
+            this.yumemigusa$yumemigusaTumbleSeed = (Double.doubleToLongBits(this.x) * 31L)
+                    ^ (Double.doubleToLongBits(this.z) * 131L)
+                    ^ this.random.nextLong();
             this.yumemigusa$yumemigusaTumblePhase = (double)(this.yumemigusa$yumemigusaTumbleSeed & 0xFFFFL) / 65535.0 * Math.PI * 2.0;
             this.yumemigusa$yumemigusaInitialLifetime = Math.max(1, this.lifetime);
             this.yumemigusa$yumemigusaTumbleInit = true;
@@ -83,7 +99,15 @@ public abstract class SingleQuadParticleMixin extends Particle {
         } else {
             int renderInterval = this.yumemigusa$resolveRenderSampleInterval(config);
             if (this.yumemigusa$yumemigusaLastRenderSampleTick == Long.MIN_VALUE || gameTick - this.yumemigusa$yumemigusaLastRenderSampleTick >= renderInterval) {
-                this.yumemigusa$yumemigusaRenderWind = WindField.sample(this.level, this.x, this.y, this.z, alive, this.yumemigusa$yumemigusaTumbleSeed, animationTime);
+                this.yumemigusa$yumemigusaRenderWind = WindField.sample(
+                        this.level,
+                        this.x,
+                        this.y,
+                        this.z,
+                        alive,
+                        this.yumemigusa$yumemigusaTumbleSeed,
+                        animationTime
+                );
                 this.yumemigusa$yumemigusaRenderTotalWind = WeatherModifier.totalWindMultiplier(this.level, this.x, this.y, this.z, partialTick);
                 this.yumemigusa$yumemigusaLastRenderSampleTick = gameTick;
             }
@@ -153,9 +177,9 @@ public abstract class SingleQuadParticleMixin extends Particle {
             this.yumemigusa$yumemigusaLastAngleTime = time;
         }
 
-        rotation.rotateY(yaw);
-        rotation.rotateX(pitch);
-        rotation.rotateZ(roll);
+        quaternionf.rotateY(yaw);
+        quaternionf.rotateX(pitch);
+        quaternionf.rotateZ(roll);
     }
 
     @Unique
@@ -207,3 +231,4 @@ public abstract class SingleQuadParticleMixin extends Particle {
         return Mth.lerp(ratio, protectionFloor, 1.0F);
     }
 }
+

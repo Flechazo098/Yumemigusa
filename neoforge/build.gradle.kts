@@ -9,6 +9,8 @@ plugins {
 }
 
 val neoforge_version: String by project
+val parchment_minecraft: String by project
+val parchment_version: String by project
 val mod_id: String by project
 val minecraft_version: String by project
 val mod_name: String by project
@@ -37,45 +39,47 @@ val curseforgeProjectId = providers.gradleProperty("curseforge_project_neoforge"
 extra["mavenDependencyWhitelist"] = emptyList<String>()
 
 dependencies {
-    implementation("cc.sighs.oelib:OELib-neoforge-26.1:0.2.3-dev2")
+    implementation("cc.sighs.oelib:OELib-neoforge-1.21.1:0.2.3")
+    compileOnly("curse.maven:falling-leaves-forge-463155:6240977")
+    runtimeOnly("curse.maven:falling-leaves-forge-463155:6240977")
 }
 
 neoForge {
-    version = neoforge_version
+    version.set(neoforge_version)
 
-    // Automatically enable neoforge AccessTransformers if the file exists
     val at = project(":common").file("src/main/resources/META-INF/accesstransformer.cfg")
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
 
+    parchment {
+        minecraftVersion.set(parchment_minecraft)
+        mappingsVersion.set(parchment_version)
+    }
+
     runs {
         configureEach {
             systemProperty("neoforge.enabledGameTestNamespaces", mod_id)
-            ideName = "NeoForge ${name.replaceFirstChar { it.uppercase() }} (${project.path})"
+            ideName.set("NeoForge ${name.replaceFirstChar { it.uppercase() }} (${project.path})")
         }
+
         create("client") {
             client()
-            gameDirectory.set(project.file("runs/client"))
         }
+
         create("data") {
-            clientData()
-            gameDirectory.set(project.file("runs/data"))
-            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
-            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            data()
+
             programArguments.addAll(
-                "--mod",
-                mod_id,
+                "--mod", mod_id,
                 "--all",
-                "--output",
-                project.file("src/generated/resources/").absolutePath,
-                "--existing",
-                project.file("src/main/resources/").absolutePath,
+                "--output", file("src/generated/resources/").absolutePath,
+                "--existing", file("src/main/resources/").absolutePath
             )
         }
+
         create("server") {
             server()
-            gameDirectory.set(project.file("runs/server"))
         }
     }
 
@@ -160,4 +164,3 @@ tasks.register("publishToPlatformServices") {
     description = "Publish NeoForge artifact to Modrinth and CurseForge."
     dependsOn("modrinth", "publishCurseForge")
 }
-

@@ -6,7 +6,7 @@ import cc.sighs.oelib.config.ConfigUnit;
 import cc.sighs.oelib.config.field.ConfigField;
 import cc.sighs.oelib.config.model.ConfigStorageFormat;
 import com.flechazo.yumemigusa.Yumemigusa;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class LeafTrajectoryConfig {
     private static final String BASE_PATH = "leaf_trajectory";
@@ -14,7 +14,7 @@ public final class LeafTrajectoryConfig {
     private static volatile boolean GPU_TRAJECTORY_RUNTIME_ACTIVE;
 
     public static final ConfigUnit<General> GENERAL_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_general"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_general"),
             instance -> instance.group(
                     ConfigField.bool("enabled").defaultValue(true).comment("Enable custom leaf trajectory system.").tooltip().forGetter(General::enabled),
                     ConfigField.doubleRange("visibilityBoost", 0.25, 4.0).defaultValue(1.35).comment("Global visibility/intensity boost.").tooltip().forGetter(General::visibilityBoost),
@@ -27,7 +27,7 @@ public final class LeafTrajectoryConfig {
     );
 
     public static final ConfigUnit<Physics> PHYSICS_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_physics"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_physics"),
             instance -> instance.group(
                     ConfigField.doubleRange("baseSideStrength", 0.0, 20.0).defaultValue(2.2).comment("Base horizontal side force.").tooltip().forGetter(Physics::baseSideStrength),
                     ConfigField.doubleRange("horizontalAccelerationMultiplier", 0.0, 5.0).defaultValue(1.2).comment("Horizontal acceleration multiplier.").tooltip().forGetter(Physics::horizontalAccelerationMultiplier),
@@ -50,7 +50,7 @@ public final class LeafTrajectoryConfig {
     );
 
     public static final ConfigUnit<Wind> WIND_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_wind"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_wind"),
             instance -> instance.group(
                     ConfigField.doubleRange("windTemporalScale", 0.001, 1.0).defaultValue(0.02).comment("Game-time contribution to wind sampling.").tooltip().forGetter(Wind::windTemporalScale),
                     ConfigField.doubleRange("windAgeTemporalScale", 0.0, 1.0).defaultValue(0.03).comment("Particle-age contribution to wind sampling.").tooltip().forGetter(Wind::windAgeTemporalScale),
@@ -66,7 +66,7 @@ public final class LeafTrajectoryConfig {
     );
 
     public static final ConfigUnit<Environment> ENVIRONMENT_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_environment"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_environment"),
             instance -> instance.group(
                     ConfigField.doubleRange("rainWindInfluence", 0.0, 1.0).defaultValue(0.3).comment("Rain contribution to wind.").tooltip().forGetter(Environment::rainWindInfluence),
                     ConfigField.doubleRange("thunderWindInfluence", 0.0, 2.0).defaultValue(0.65).comment("Thunder contribution to wind.").tooltip().forGetter(Environment::thunderWindInfluence),
@@ -87,7 +87,7 @@ public final class LeafTrajectoryConfig {
     );
 
     public static final ConfigUnit<Tumble> TUMBLE_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_tumble"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_tumble"),
             instance -> instance.group(
                     ConfigField.bool("tumbleEnabled").defaultValue(false).comment("Enable tumble rendering.").tooltip().forGetter(Tumble::tumbleEnabled),
                     ConfigField.doubleRange("tumbleIntensity", 0.0, 3.0).defaultValue(1.1).comment("Global tumble intensity.").tooltip().forGetter(Tumble::tumbleIntensity),
@@ -110,9 +110,10 @@ public final class LeafTrajectoryConfig {
     );
 
     public static final ConfigUnit<Performance> PERFORMANCE_UNIT = ConfigRecordCodecBuilder.createClient(
-            Identifier.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_performance"),
+            ResourceLocation.fromNamespaceAndPath(Yumemigusa.MOD_ID, BASE_PATH + "_performance"),
             instance -> instance.group(
                     ConfigField.bool("useGpuTrajectoryWhenAvailable").defaultValue(false).comment("Enable GPU render takeover for leaf particles when available, while keeping cached CPU-like dynamics for trajectory consistency.").tooltip().forGetter(Performance::useGpuTrajectoryWhenAvailable),
+                    ConfigField.enumValue("fallingLeavesCompatMode", FallingLeavesCompatMode.class).defaultValue(FallingLeavesCompatMode.OVERLAY).comment("How to integrate with the FallingLeaves mod when installed.").tooltip().forGetter(Performance::fallingLeavesCompatMode),
                     ConfigField.enumValue("cpuOptimizationLevel", CpuOptimizationLevel.class).defaultValue(CpuOptimizationLevel.BALANCED).comment("CPU optimization preset.").tooltip().forGetter(Performance::cpuOptimizationLevel),
                     ConfigField.intRange("physicsSampleIntervalTicks", 1, 8).defaultValue(1).comment("Ticks between physics wind/environment resampling.").tooltip().forGetter(Performance::physicsSampleIntervalTicks),
                     ConfigField.intRange("renderSampleIntervalTicks", 1, 8).defaultValue(2).comment("Ticks between render-side tumble resampling.").tooltip().forGetter(Performance::renderSampleIntervalTicks),
@@ -389,6 +390,10 @@ public final class LeafTrajectoryConfig {
         return PERFORMANCE_UNIT.get().useGpuTrajectoryWhenAvailable();
     }
 
+    public FallingLeavesCompatMode fallingLeavesCompatMode() {
+        return PERFORMANCE_UNIT.get().fallingLeavesCompatMode();
+    }
+
     public boolean gpuTrajectoryActive() {
         return GPU_TRAJECTORY_RUNTIME_ACTIVE;
     }
@@ -512,6 +517,7 @@ public final class LeafTrajectoryConfig {
 
     public record Performance(
             boolean useGpuTrajectoryWhenAvailable,
+            FallingLeavesCompatMode fallingLeavesCompatMode,
             CpuOptimizationLevel cpuOptimizationLevel,
             int physicsSampleIntervalTicks,
             int renderSampleIntervalTicks,

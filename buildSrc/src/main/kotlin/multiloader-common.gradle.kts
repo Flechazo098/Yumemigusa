@@ -34,7 +34,6 @@ base {
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version.toInt())
     withSourcesJar()
-    withJavadocJar()
 }
 
 repositories {
@@ -51,6 +50,19 @@ repositories {
             includeGroupAndSubgroups("org.spongepowered")
         }
     }
+    exclusiveContent {
+        forRepositories(
+            maven {
+                name = "ParchmentMC"
+                url = uri("https://maven.parchmentmc.org/")
+            },
+            maven {
+                name = "NeoForge"
+                url = uri("https://maven.neoforged.net/releases")
+            }
+        )
+        filter { includeGroup("org.parchmentmc.data") }
+    }
     maven {
         name = "BlameJared"
         url = uri("https://maven.blamejared.com")
@@ -60,6 +72,12 @@ repositories {
     }
     maven {
         url = uri("https://maven.sighs.cc/repository/maven-snapshots/")
+    }
+    maven {
+        url = uri("https://www.cursemaven.com")
+        content {
+            includeGroup("curse.maven")
+        }
     }
 }
 
@@ -203,16 +221,15 @@ extensions.configure<PublishingExtension> {
                     .filterIsInstance<Node>()
                     .firstOrNull { it.name().toString() == "dependencies" }
 
-                if (dependenciesNode != null) {
-                    val toRemove = dependenciesNode.children()
+                dependenciesNode?.let {node ->
+                    val toRemove = node.children()
                         .filterIsInstance<Node>()
                         .filter { dep ->
                             val groupId = dep.childText("groupId")
                             val artifactId = dep.childText("artifactId")
                             !isAllowed(groupId, artifactId)
                         }
-
-                    toRemove.forEach { dependenciesNode.remove(it) }
+                    toRemove.forEach { node.remove(it) }
                 }
 
                 val declaredDependencies = linkedMapOf<String, PomDependencyInfo>()
@@ -225,16 +242,16 @@ extensions.configure<PublishingExtension> {
                     val configuration = configurations.findByName(configurationName) ?: return@forEach
                     configuration.dependencies
                         .withType(ExternalModuleDependency::class.java)
-                        .forEach { dep ->
+                        .forEach deps@{ dep ->
                             val groupId = dep.group?.trim().orEmpty()
                             val artifactId = dep.name.trim()
                             val dependencyVersion = dep.version?.trim().orEmpty()
 
                             if (groupId.isEmpty() || artifactId.isEmpty() || dependencyVersion.isEmpty()) {
-                                return@forEach
+                                return@deps
                             }
                             if (!isAllowed(groupId, artifactId)) {
-                                return@forEach
+                                return@deps
                             }
 
                             val coordinate = "$groupId:$artifactId"
@@ -250,12 +267,14 @@ extensions.configure<PublishingExtension> {
                         }
                 }
 
-                if (dependenciesNode == null && declaredDependencies.isNotEmpty()) {
+                val existingNode = dependenciesNode
+                if (existingNode == null && declaredDependencies.isNotEmpty()) {
                     dependenciesNode = root.appendNode("dependencies")
                 }
 
-                if (dependenciesNode != null) {
-                    val existingCoordinates = dependenciesNode.children()
+                val finalDepsNode = dependenciesNode
+                if (finalDepsNode != null && declaredDependencies.isNotEmpty()) {
+                    val existingCoordinates = finalDepsNode.children()
                         .filterIsInstance<Node>()
                         .map { dep ->
                             val groupId = dep.childText("groupId")
@@ -266,7 +285,7 @@ extensions.configure<PublishingExtension> {
 
                     declaredDependencies.forEach { (coordinate, depInfo) ->
                         if (!existingCoordinates.contains(coordinate)) {
-                            val depNode = dependenciesNode.appendNode("dependency")
+                            val depNode = finalDepsNode.appendNode("dependency")
                             depNode.appendNode("groupId", depInfo.groupId)
                             depNode.appendNode("artifactId", depInfo.artifactId)
                             depNode.appendNode("version", depInfo.version)
@@ -275,8 +294,8 @@ extensions.configure<PublishingExtension> {
                     }
                 }
 
-                if (dependenciesNode != null && dependenciesNode.children().isEmpty()) {
-                    root.remove(dependenciesNode)
+                dependenciesNode?.takeIf { it.children().isEmpty() }?.let {
+                    root.remove(it)
                 }
             }
         }

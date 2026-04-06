@@ -2,16 +2,9 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = "Fabric"
-                    url = uri("https://maven.fabricmc.net")
-                }
-            }
-            filter {
-                includeGroupAndSubgroups("net.fabricmc")
-            }
+        maven {
+            name = "Fabric"
+            url = uri("https://maven.fabricmc.net")
         }
         exclusiveContent {
             forRepository {
@@ -22,6 +15,17 @@ pluginManagement {
             }
             filter {
                 includeGroupAndSubgroups("org.spongepowered")
+            }
+        }
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Forge"
+                    url = uri("https://maven.minecraftforge.net")
+                }
+            }
+            filter {
+                includeGroupAndSubgroups("net.minecraftforge")
             }
         }
     }
