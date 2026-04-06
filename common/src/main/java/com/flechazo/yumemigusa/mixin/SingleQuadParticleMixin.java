@@ -41,6 +41,7 @@ public abstract class SingleQuadParticleMixin extends Particle {
         super(level, x, y, z);
     }
 
+    @SuppressWarnings({"InstanceofIncompatibleType", "ConstantConditions"})
     @Inject(
             method = "extract",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/SingleQuadParticle;extractRotatedQuad(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lnet/minecraft/client/Camera;Lorg/joml/Quaternionf;F)V", shift = At.Shift.BEFORE)
