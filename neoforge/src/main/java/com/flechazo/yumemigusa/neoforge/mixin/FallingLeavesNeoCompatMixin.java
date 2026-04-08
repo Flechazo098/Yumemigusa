@@ -17,6 +17,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import de.cheaterpaul.fallingleaves.data.LeafTypeLoader;
 import de.cheaterpaul.fallingleaves.util.FallingLeafParticle;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.GameRenderer;
@@ -72,7 +73,7 @@ public abstract class FallingLeavesNeoCompatMixin extends TextureSheetParticle i
     @Unique private double yumemigusaBaseZd;
     @Unique private boolean yumemigusaHasBaseVelocity;
 
-    protected FallingLeavesNeoCompatMixin(final net.minecraft.client.multiplayer.ClientLevel level, final double x, final double y, final double z) {
+    protected FallingLeavesNeoCompatMixin(final ClientLevel level, final double x, final double y, final double z) {
         super(level, x, y, z);
     }
 
